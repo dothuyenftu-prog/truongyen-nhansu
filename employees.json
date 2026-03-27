@@ -1,0 +1,66 @@
+[
+  {
+    "id": "0c25c1f9",
+    "ho_ten": "Nguyễn Thị Trinh",
+    "sinh_ngay": "08/08/1998",
+    "sinh_ngay_raw": "1998-08-08",
+    "quoc_tich": "Việt Nam",
+    "cccd": "03037687332",
+    "ngay_noi_cap": "Cục cảnh sát",
+    "dia_chi_thuong_tru": "123 Lạch Tray",
+    "dia_chi_lien_he": "123 Lạch Tray",
+    "dien_thoai": "0972402279",
+    "email": "trinhdien@gmail.com",
+    "dien_thoai_email": "0972402279 / trinhdien@gmail.com",
+    "so_tai_khoan": "09273644222",
+    "ngay_bat_dau": "2025-03-12",
+    "ngay_ket_thuc": "2027-03-12",
+    "ngay_bat_dau_fmt": "12/03/2025",
+    "ngay_ket_thuc_fmt": "12/03/2027",
+    "loai_hop_dong": "co_thoi_han",
+    "giay_to": [
+      {
+        "ten": "CCCD/CMND (bản sao công chứng)",
+        "da_nop": true
+      },
+      {
+        "ten": "Sơ yếu lý lịch (có xác nhận)",
+        "da_nop": true
+      },
+      {
+        "ten": "Giấy khám sức khỏe",
+        "da_nop": true
+      },
+      {
+        "ten": "Bằng cấp / Chứng chỉ (bản sao)",
+        "da_nop": true
+      },
+      {
+        "ten": "Ảnh 3x4 (2 tấm)",
+        "da_nop": false
+      },
+      {
+        "ten": "Sổ hộ khẩu (bản sao)",
+        "da_nop": true
+      },
+      {
+        "ten": "Giấy xác nhận tình trạng hôn nhân",
+        "da_nop": true
+      },
+      {
+        "ten": "Số tài khoản ngân hàng",
+        "da_nop": false
+      },
+      {
+        "ten": "Mã số thuế cá nhân",
+        "da_nop": false
+      },
+      {
+        "ten": "Sổ BHXH (nếu có)",
+        "da_nop": false
+      }
+    ],
+    "khen_thuong": [],
+    "ngay_tao": "27/03/2026 10:55"
+  }
+]

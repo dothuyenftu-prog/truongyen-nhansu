@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Nhân Sự - Trường Yến</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+            background: #f0f4f8; color: #333; padding: 30px 20px;
+        }
+        .page-header { text-align: center; margin-bottom: 30px; }
+        .page-header h1 { color: #1a5276; font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+        .page-header p { color: #888; font-size: 13px; font-weight: 400; }
+
+        .main-layout {
+            display: flex; gap: 30px; max-width: 1400px; margin: 0 auto; align-items: flex-start;
+        }
+
+        /* FORM */
+        .form-panel {
+            background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 30px; width: 500px; min-width: 500px; position: sticky; top: 20px;
+        }
+        .form-panel h2 {
+            color: #1a5276; font-size: 18px; font-weight: 700;
+            margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #eee;
+        }
+        .section-title {
+            font-size: 14px; font-weight: 700; color: #1a5276;
+            margin: 20px 0 10px; padding: 6px 10px; background: #eaf2f8; border-radius: 6px;
+        }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; margin-bottom: 4px; color: #2c3e50; font-size: 13px; }
+        .required { color: #e74c3c; }
+        input[type="text"], input[type="date"], input[type="number"], input[type="month"], input[type="file"], select, textarea {
+            width: 100%; padding: 9px 12px; border: 1.5px solid #ddd; border-radius: 8px;
+            font-size: 14px; font-family: 'Be Vietnam Pro', sans-serif; transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+        .row { display: flex; gap: 12px; }
+        .row .form-group { flex: 1; }
+        .hint { font-size: 11px; color: #999; margin-top: 2px; font-weight: 300; }
+
+        .doc-checklist { display: grid; grid-template-columns: 1fr; gap: 6px; }
+        .doc-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 6px 8px; border-radius: 6px; font-size: 13px; background: #f8f9fa;
+        }
+        .doc-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: #27ae60; }
+        .doc-item label { margin: 0; font-weight: 400; cursor: pointer; }
+
+        .btn {
+            display: block; width: 100%; padding: 12px;
+            background: #1a5276; color: #fff; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 20px;
+            font-family: 'Be Vietnam Pro', sans-serif; transition: background 0.2s;
+        }
+        .btn:hover { background: #2980b9; }
+
+        /* Upload box */
+        .upload-box {
+            margin-top: 16px; padding: 20px; background: #f0fdf4; border: 2px dashed #82e0aa;
+            border-radius: 10px; text-align: center;
+        }
+        .upload-box h3 { font-size: 14px; font-weight: 700; color: #1e8449; margin-bottom: 8px; }
+        .upload-box p { font-size: 12px; color: #888; margin-bottom: 10px; }
+        .upload-box input[type="file"] {
+            border: none; padding: 6px; font-size: 13px; background: #fff; cursor: pointer;
+        }
+        .btn-upload {
+            display: inline-block; padding: 8px 20px; background: #27ae60; color: #fff;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+            cursor: pointer; margin-top: 8px; font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .btn-upload:hover { background: #1e8449; }
+        .btn-template {
+            display: inline-block; padding: 6px 14px; background: #eaf2f8; color: #1a5276;
+            border: none; border-radius: 6px; font-size: 12px; font-weight: 600;
+            cursor: pointer; margin-top: 6px; text-decoration: none;
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .btn-template:hover { background: #d6eaf8; }
+
+        /* DANH SÁCH */
+        .list-panel { flex: 1; min-width: 0; }
+        .list-panel h2 { color: #1a5276; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .empty-state {
+            background: #fff; border-radius: 12px; padding: 60px 30px;
+            text-align: center; color: #aaa; font-size: 15px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        /* Card */
+        .emp-card {
+            background: #fff; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 16px; overflow: hidden;
+        }
+        .emp-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 20px; cursor: pointer; transition: background 0.2s;
+        }
+        .emp-header:hover { background: #f8f9fa; }
+        .emp-name { font-size: 16px; font-weight: 700; color: #1a5276; }
+        .emp-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+        .badge-green { background: #d5f5e3; color: #1e8449; }
+        .badge-blue { background: #d6eaf8; color: #2471a3; }
+        .badge-orange { background: #fdebd0; color: #ca6f1e; }
+        .badge-red { background: #fadbd8; color: #c0392b; }
+        .badge-gold { background: #fef9e7; color: #b7950b; }
+
+        .emp-details { display: none; padding: 0 20px 20px; border-top: 1px solid #eee; }
+        .emp-details.open { display: block; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+        .info-item { font-size: 13px; }
+        .info-label { color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
+        .info-value { font-weight: 600; color: #333; margin-top: 2px; }
+
+        /* Lương */
+        .salary-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; }
+        .salary-section h4 { font-size: 13px; font-weight: 700; color: #1a5276; margin-bottom: 10px; }
+        .salary-summary {
+            display: flex; gap: 16px; margin-bottom: 12px;
+        }
+        .salary-card {
+            flex: 1; padding: 14px; border-radius: 10px; text-align: center;
+        }
+        .salary-card-blue { background: linear-gradient(135deg, #eaf2f8, #d6eaf8); }
+        .salary-card-green { background: linear-gradient(135deg, #eafaf1, #d5f5e3); }
+        .salary-number { font-size: 22px; font-weight: 800; line-height: 1.2; }
+        .salary-label { font-size: 11px; font-weight: 500; margin-top: 4px; }
+
+        .monthly-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 12px; border-radius: 6px; margin-bottom: 4px;
+            background: #f8f9fa; font-size: 13px;
+        }
+        .monthly-row-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .monthly-month { font-weight: 700; color: #1a5276; min-width: 80px; }
+        .monthly-detail { color: #888; font-size: 12px; }
+        .monthly-total { font-weight: 700; color: #27ae60; font-size: 14px; }
+        .monthly-note {
+            display: block; margin-top: 4px; padding: 4px 8px;
+            background: #fef9e7; border-radius: 4px; font-size: 12px; color: #7d6608;
+            border-left: 3px solid #f1c40f;
+        }
+
+        .monthly-add-form {
+            display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;
+            margin-top: 10px; padding: 12px; background: #f0f8ff; border-radius: 8px;
+            border: 1px dashed #b3d9ff;
+        }
+        .monthly-add-form .form-group { margin-bottom: 0; }
+        .monthly-add-form label { font-size: 11px; font-weight: 600; color: #1a5276; margin-bottom: 3px; }
+        .monthly-add-form input, .monthly-add-form textarea {
+            padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid #b3d9ff;
+        }
+        .btn-add-monthly {
+            padding: 6px 14px; background: #3498db; color: #fff;
+            border: none; border-radius: 6px; font-weight: 700; cursor: pointer;
+            font-size: 13px; font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .btn-add-monthly:hover { background: #2980b9; }
+
+        .salary-edit-form {
+            display: flex; gap: 8px; align-items: flex-end; margin-top: 8px;
+        }
+        .salary-edit-form input {
+            padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid #ddd; width: 160px;
+        }
+        .btn-save-salary {
+            padding: 6px 12px; background: #eaf2f8; color: #1a5276;
+            border: none; border-radius: 6px; font-weight: 600; cursor: pointer;
+            font-size: 12px; font-family: 'Be Vietnam Pro', sans-serif;
+        }
+
+        /* Giấy tờ */
+        .docs-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; }
+        .docs-section h4 { font-size: 13px; font-weight: 700; color: #1a5276; margin-bottom: 8px; }
+        .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+        .doc-status {
+            font-size: 12px; padding: 4px 8px; border-radius: 4px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .doc-ok { background: #eafaf1; color: #27ae60; }
+        .doc-missing { background: #fef5f0; color: #e74c3c; }
+
+        /* Khen thưởng sao */
+        .stars-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #eee; }
+        .stars-section h4 { font-size: 13px; font-weight: 700; color: #b7950b; margin-bottom: 10px; }
+        .star-summary {
+            display: flex; align-items: center; gap: 12px;
+            background: linear-gradient(135deg, #fef9e7, #fdebd0);
+            padding: 14px 18px; border-radius: 10px; margin-bottom: 12px;
+        }
+        .star-total-number { font-size: 32px; font-weight: 800; color: #b7950b; line-height: 1; }
+        .star-total-label { font-size: 13px; color: #b7950b; font-weight: 500; }
+        .star-icon { font-size: 28px; }
+
+        .star-history { margin-top: 8px; }
+        .star-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 12px; border-radius: 6px; margin-bottom: 4px;
+            background: #fef9e7; font-size: 13px;
+        }
+        .star-row-left { display: flex; align-items: center; gap: 10px; }
+        .star-month { font-weight: 600; color: #7d6608; min-width: 80px; }
+        .star-count { color: #b7950b; font-weight: 700; }
+        .star-note { color: #888; font-weight: 400; font-size: 12px; }
+        .star-visual { color: #f1c40f; letter-spacing: 2px; }
+        .star-del-btn {
+            background: none; border: none; color: #ccc; cursor: pointer;
+            font-size: 16px; padding: 2px 6px; border-radius: 4px;
+        }
+        .star-del-btn:hover { background: #fadbd8; color: #c0392b; }
+
+        .star-add-form {
+            display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;
+            margin-top: 10px; padding: 12px; background: #fffdf0; border-radius: 8px;
+            border: 1px dashed #f0e6b2;
+        }
+        .star-add-form .form-group { margin-bottom: 0; }
+        .star-add-form label { font-size: 11px; font-weight: 600; color: #7d6608; margin-bottom: 3px; }
+        .star-add-form input, .star-add-form select {
+            padding: 6px 10px; font-size: 13px; border-radius: 6px; border: 1px solid #e0d68a;
+        }
+        .btn-add-star {
+            padding: 6px 14px; background: #f1c40f; color: #7d6608;
+            border: none; border-radius: 6px; font-weight: 700; cursor: pointer;
+            font-size: 13px; font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .btn-add-star:hover { background: #f39c12; color: #fff; }
+
+        /* Actions */
+        .emp-actions {
+            display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #eee;
+        }
+        .btn-sm {
+            padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;
+            cursor: pointer; border: none; transition: opacity 0.2s;
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .btn-sm:hover { opacity: 0.85; }
+        .btn-download { background: #1a5276; color: #fff; text-decoration: none; }
+        .btn-delete { background: #fadbd8; color: #c0392b; }
+        .del-btn {
+            background: none; border: none; color: #ccc; cursor: pointer;
+            font-size: 16px; padding: 2px 6px; border-radius: 4px;
+        }
+        .del-btn:hover { background: #fadbd8; color: #c0392b; }
+
+        .progress-bar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; width: 80px; }
+        .progress-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+        .progress-green { background: #27ae60; }
+        .progress-orange { background: #f39c12; }
+        .progress-red { background: #e74c3c; }
+
+        .toggle-arrow { font-size: 12px; color: #aaa; transition: transform 0.2s; }
+        .contract-dates { font-size: 12px; color: #666; font-weight: 400; }
+        .years-badge {
+            font-size: 12px; font-weight: 700; color: #8e44ad;
+            background: #f4ecf7; padding: 2px 8px; border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <h1>Quản Lý Nhân Sự - Trường Yến</h1>
+        <p>CÔNG TY TNHH THƯƠNG MẠI VÀ PHÁT TRIỂN TRƯỜNG YẾN</p>
+    </div>
+
+    <div class="main-layout">
+        <!-- FORM -->
+        <div class="form-panel">
+            <h2>Thêm Người Lao Động</h2>
+
+            <!-- UPLOAD EXCEL -->
+            <div class="upload-box">
+                <h3>Import từ file Excel / CSV</h3>
+                <p>Chị đẩy file có đúng tên cột, app tự nhập hết</p>
+                <form action="/upload_excel" method="POST" enctype="multipart/form-data">
+                    <input type="file" name="file_excel" accept=".xlsx,.xls,.csv" required>
+                    <br>
+                    <button type="submit" class="btn-upload">Import nhân viên</button>
+                </form>
+                <br>
+                <a href="/download_template" class="btn-template">Tải file Excel mẫu</a>
+            </div>
+
+            <div style="text-align:center; margin: 20px 0; color:#bbb; font-size:13px;">
+                &mdash; hoặc nhập tay &mdash;
+            </div>
+
+            <form action="/add" method="POST">
+                <div class="section-title">Thông tin cá nhân</div>
+
+                <div class="form-group">
+                    <label>Họ và tên <span class="required">*</span></label>
+                    <input type="text" name="ho_ten" placeholder="VD: Nguyễn Văn A" required>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Ngày sinh <span class="required">*</span></label>
+                        <input type="date" name="sinh_ngay_raw" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quốc tịch</label>
+                        <input type="text" name="quoc_tich" value="Việt Nam">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Số CCCD / Hộ chiếu <span class="required">*</span></label>
+                    <input type="text" name="cccd" placeholder="030200012345" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Ngày cấp / Nơi cấp <span class="required">*</span></label>
+                    <input type="text" name="ngay_noi_cap" placeholder="15/06/2021 - Cục CS QLHC về TTXH" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Địa chỉ thường trú <span class="required">*</span></label>
+                    <input type="text" name="dia_chi_thuong_tru" placeholder="123 Lạch Tray, Ngô Quyền, Hải Phòng" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Địa chỉ liên hệ</label>
+                    <input type="text" name="dia_chi_lien_he" placeholder="Bỏ trống = lấy theo thường trú">
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Điện thoại <span class="required">*</span></label>
+                        <input type="text" name="dien_thoai" placeholder="0912 345 678" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="text" name="email" placeholder="abc@gmail.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Số tài khoản ngân hàng</label>
+                    <input type="text" name="so_tai_khoan" placeholder="1234567890 - Vietcombank CN HP">
+                </div>
+
+                <div class="section-title">Thông tin hợp đồng</div>
+
+                <div class="form-group">
+                    <label>Loại hợp đồng <span class="required">*</span></label>
+                    <select name="loai_hop_dong" required>
+                        <option value="co_thoi_han">Có thời hạn</option>
+                        <option value="vo_thoi_han">Vô thời hạn</option>
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Ngày bắt đầu HĐ <span class="required">*</span></label>
+                        <input type="date" name="ngay_bat_dau" required>
+                    </div>
+                    <div class="form-group" id="ngay_ket_thuc_group">
+                        <label>Ngày kết thúc HĐ</label>
+                        <input type="date" name="ngay_ket_thuc">
+                        <p class="hint">Bỏ trống nếu vô thời hạn</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Lương cơ bản (VNĐ)</label>
+                    <input type="text" name="luong_co_ban" placeholder="VD: 8000000">
+                </div>
+
+                <div class="section-title">Giấy tờ đã nộp</div>
+                <div class="doc-checklist">
+                    {% for doc in required_docs %}
+                    <div class="doc-item">
+                        <input type="checkbox" name="doc_{{ loop.index0 }}" id="form_doc_{{ loop.index0 }}">
+                        <label for="form_doc_{{ loop.index0 }}">{{ doc }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn">Thêm & Lưu Nhân Viên</button>
+            </form>
+        </div>
+
+        <!-- DANH SÁCH -->
+        <div class="list-panel">
+            <h2>Danh Sách Người Lao Động ({{ employees|length }})</h2>
+
+            {% if employees|length == 0 %}
+            <div class="empty-state">
+                Chưa có nhân viên nào. Thêm bên trái hoặc import file Excel.
+            </div>
+            {% endif %}
+
+            {% for emp in employees %}
+            <div class="emp-card">
+                <div class="emp-header" onclick="toggleDetails('{{ emp.id }}')">
+                    <div>
+                        <div class="emp-name">{{ emp.ho_ten }}</div>
+                        <div class="contract-dates">
+                            {{ emp.ngay_bat_dau_fmt }} &ndash; {{ emp.ngay_ket_thuc_fmt if emp.ngay_ket_thuc_fmt else 'Vô thời hạn' }}
+                        </div>
+                    </div>
+                    <div class="emp-meta">
+                        <span class="years-badge">{{ emp.so_nam }} năm</span>
+
+                        {% if emp.loai_hop_dong == 'vo_thoi_han' %}
+                        <span class="badge badge-blue">Vô thời hạn</span>
+                        {% else %}
+                        <span class="badge badge-orange">Có thời hạn</span>
+                        {% endif %}
+
+                        {% if emp.tong_sao > 0 %}
+                        <span class="badge badge-gold">
+                            <span style="color:#f1c40f">&#9733;</span> {{ emp.tong_sao }}
+                        </span>
+                        {% endif %}
+
+                        <div style="text-align:center">
+                            <div class="progress-bar">
+                                {% set pct = (emp.so_giay_to_da_nop / emp.tong_giay_to * 100) if emp.tong_giay_to > 0 else 0 %}
+                                <div class="progress-fill {% if pct == 100 %}progress-green{% elif pct >= 50 %}progress-orange{% else %}progress-red{% endif %}"
+                                     style="width: {{ pct }}%"></div>
+                            </div>
+                            <span style="font-size:11px; color:#888">{{ emp.so_giay_to_da_nop }}/{{ emp.tong_giay_to }}</span>
+                        </div>
+
+                        <span class="toggle-arrow">&#9660;</span>
+                    </div>
+                </div>
+
+                <div class="emp-details" id="details_{{ emp.id }}">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Ngày sinh</div>
+                            <div class="info-value">{{ emp.sinh_ngay }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">CCCD</div>
+                            <div class="info-value">{{ emp.cccd }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Quốc tịch</div>
+                            <div class="info-value">{{ emp.quoc_tich }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Ngày / Nơi cấp</div>
+                            <div class="info-value">{{ emp.ngay_noi_cap }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Địa chỉ thường trú</div>
+                            <div class="info-value">{{ emp.dia_chi_thuong_tru }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Địa chỉ liên hệ</div>
+                            <div class="info-value">{{ emp.dia_chi_lien_he }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Điện thoại</div>
+                            <div class="info-value">{{ emp.dien_thoai }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">{{ emp.email or '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Tài khoản ngân hàng</div>
+                            <div class="info-value">{{ emp.so_tai_khoan or '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Số năm làm việc</div>
+                            <div class="info-value" style="color: #8e44ad; font-size: 16px;">{{ emp.so_nam }} năm</div>
+                        </div>
+                    </div>
+
+                    <!-- LƯƠNG & GHI NHẬN HÀNG THÁNG -->
+                    <div class="salary-section">
+                        <h4>Lương & Ghi Nhận Hàng Tháng</h4>
+
+                        <div class="salary-summary">
+                            <div class="salary-card salary-card-blue">
+                                <div class="salary-number" style="color:#1a5276">{{ emp.luong_co_ban_fmt }} <span style="font-size:12px;font-weight:400">đ</span></div>
+                                <div class="salary-label" style="color:#2471a3">Lương cơ bản</div>
+                                <form action="/update_salary/{{ emp.id }}" method="POST" class="salary-edit-form">
+                                    <input type="text" name="luong_co_ban" placeholder="Cập nhật lương" style="width:120px">
+                                    <button type="submit" class="btn-save-salary">Lưu</button>
+                                </form>
+                            </div>
+                            <div class="salary-card salary-card-green">
+                                <div class="salary-number" style="color:#1e8449">{{ emp.tong_luong_gan_nhat }} <span style="font-size:12px;font-weight:400">đ</span></div>
+                                <div class="salary-label" style="color:#27ae60">
+                                    Tổng lương {% if emp.thang_luong_gan_nhat %}tháng {{ emp.thang_luong_gan_nhat }}{% else %}(chưa có){% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lịch sử lương hàng tháng -->
+                        {% set luong_ht = emp.get('luong_hang_thang', []) %}
+                        {% if luong_ht|length > 0 %}
+                        {% for m in luong_ht|reverse %}
+                        {% set real_idx = luong_ht|length - loop.index %}
+                        <div class="monthly-row">
+                            <div style="flex:1">
+                                <div class="monthly-row-left">
+                                    <span class="monthly-month">{{ m.thang }}</span>
+                                    <span class="monthly-detail">
+                                        Cơ bản: {{ "{:,.0f}".format(m.luong_co_ban).replace(",", ".") }}
+                                        {% if m.phu_cap %} + Phụ cấp: {{ "{:,.0f}".format(m.phu_cap).replace(",", ".") }}{% endif %}
+                                        {% if m.thuong %} + Thưởng: {{ "{:,.0f}".format(m.thuong).replace(",", ".") }}{% endif %}
+                                        {% if m.khau_tru %} - Khấu trừ: {{ "{:,.0f}".format(m.khau_tru).replace(",", ".") }}{% endif %}
+                                    </span>
+                                    <span class="monthly-total">= {{ "{:,.0f}".format(m.tong_luong).replace(",", ".") }} đ</span>
+                                </div>
+                                {% if m.ghi_nhan_dac_biet %}
+                                <span class="monthly-note">&#9733; {{ m.ghi_nhan_dac_biet }}</span>
+                                {% endif %}
+                            </div>
+                            <form action="/delete_monthly/{{ emp.id }}/{{ real_idx }}" method="POST" style="display:inline"
+                                  onsubmit="return confirm('Xóa bảng lương tháng {{ m.thang }}?')">
+                                <button type="submit" class="del-btn" title="Xóa">&times;</button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p style="font-size:13px; color:#bbb; margin:8px 0;">Chưa có bảng lương tháng nào.</p>
+                        {% endif %}
+
+                        <!-- Form thêm lương tháng -->
+                        <form action="/add_monthly/{{ emp.id }}" method="POST" class="monthly-add-form">
+                            <div class="form-group">
+                                <label>Tháng</label>
+                                <input type="month" name="thang_luong" required style="width:140px">
+                            </div>
+                            <div class="form-group">
+                                <label>Phụ cấp</label>
+                                <input type="text" name="phu_cap" placeholder="0" style="width:100px">
+                            </div>
+                            <div class="form-group">
+                                <label>Thưởng</label>
+                                <input type="text" name="thuong" placeholder="0" style="width:100px">
+                            </div>
+                            <div class="form-group">
+                                <label>Khấu trừ</label>
+                                <input type="text" name="khau_tru" placeholder="0" style="width:100px">
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>Ghi nhận đặc biệt</label>
+                                <input type="text" name="ghi_nhan_dac_biet" placeholder="VD: Nhân viên xuất sắc tháng">
+                            </div>
+                            <button type="submit" class="btn-add-monthly">Thêm</button>
+                        </form>
+                    </div>
+
+                    <!-- KHEN THƯỞNG SAO -->
+                    <div class="stars-section">
+                        <h4>&#9733; Khen Thưởng Sao</h4>
+
+                        <div class="star-summary">
+                            <span class="star-icon">&#9733;</span>
+                            <div>
+                                <div class="star-total-number">{{ emp.tong_sao }}</div>
+                                <div class="star-total-label">tổng sao tích lũy</div>
+                            </div>
+                        </div>
+
+                        {% if emp.khen_thuong|length > 0 %}
+                        <div class="star-history">
+                            {% for k in emp.khen_thuong %}
+                            <div class="star-row">
+                                <div class="star-row-left">
+                                    <span class="star-month">{{ k.thang }}</span>
+                                    <span class="star-visual">{% for s in range(k.so_sao) %}&#9733;{% endfor %}</span>
+                                    <span class="star-count">{{ k.so_sao }} sao</span>
+                                    {% if k.ghi_chu %}
+                                    <span class="star-note">&ndash; {{ k.ghi_chu }}</span>
+                                    {% endif %}
+                                </div>
+                                <form action="/delete_star/{{ emp.id }}/{{ loop.index0 }}" method="POST" style="display:inline"
+                                      onsubmit="return confirm('Xóa khen thưởng tháng {{ k.thang }}?')">
+                                    <button type="submit" class="star-del-btn" title="Xóa">&times;</button>
+                                </form>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p style="font-size:13px; color:#bbb; margin: 8px 0;">Chưa có khen thưởng nào.</p>
+                        {% endif %}
+
+                        <form action="/add_star/{{ emp.id }}" method="POST" class="star-add-form">
+                            <div class="form-group">
+                                <label>Tháng</label>
+                                <input type="month" name="thang_khen" required style="width:140px">
+                            </div>
+                            <div class="form-group">
+                                <label>Số sao</label>
+                                <select name="so_sao" style="width:70px">
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex:1">
+                                <label>Ghi chú</label>
+                                <input type="text" name="ghi_chu_sao" placeholder="VD: Doanh số xuất sắc">
+                            </div>
+                            <button type="submit" class="btn-add-star">Thêm sao</button>
+                        </form>
+                    </div>
+
+                    <!-- Giấy tờ -->
+                    <div class="docs-section">
+                        <h4>Giấy tờ đã nộp ({{ emp.so_giay_to_da_nop }}/{{ emp.tong_giay_to }})</h4>
+                        <form action="/update_docs/{{ emp.id }}" method="POST">
+                            <div class="doc-grid">
+                                {% for doc in emp.giay_to %}
+                                <div class="doc-status {{ 'doc-ok' if doc.da_nop else 'doc-missing' }}">
+                                    <input type="checkbox" name="doc_{{ emp.id }}_{{ loop.index0 }}"
+                                           {{ 'checked' if doc.da_nop }}
+                                           style="accent-color: {{ '#27ae60' if doc.da_nop else '#e74c3c' }}">
+                                    {{ doc.ten }}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" class="btn-sm" style="background:#eaf2f8; color:#1a5276; margin-top:10px;">
+                                Cập nhật giấy tờ
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="emp-actions">
+                        <a href="/download/{{ emp.id }}" class="btn-sm btn-download">Tải Hợp Đồng (.docx)</a>
+                        <form action="/delete/{{ emp.id }}" method="POST" style="display:inline"
+                              onsubmit="return confirm('Xóa nhân viên {{ emp.ho_ten }}?')">
+                            <button type="submit" class="btn-sm btn-delete">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        function toggleDetails(id) {
+            const details = document.getElementById('details_' + id);
+            details.classList.toggle('open');
+        }
+
+        const loaiHD = document.querySelector('[name="loai_hop_dong"]');
+        const ktGroup = document.getElementById('ngay_ket_thuc_group');
+        loaiHD.addEventListener('change', function() {
+            if (this.value === 'vo_thoi_han') {
+                ktGroup.style.opacity = '0.4';
+                ktGroup.querySelector('input').value = '';
+                ktGroup.querySelector('input').removeAttribute('required');
+            } else {
+                ktGroup.style.opacity = '1';
+                ktGroup.querySelector('input').setAttribute('required', 'required');
+            }
+        });
+    </script>
+</body>
+</html>
