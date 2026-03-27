@@ -8,11 +8,25 @@ App quản lý nhân sự & điền hợp đồng lao động - Trường Yến.
 import os
 import json
 import uuid
+import functools
 from datetime import datetime, date
-from flask import Flask, render_template, request, send_file, redirect, url_for
-from docx import Document
+from flask import Flask, render_template, request, send_file, redirect, url_for, session
 
 app = Flask(__name__)
+app.secret_key = os.environ.get('SECRET_KEY', 'truongyen-nhansu-2026-secret-key')
+
+# Mật khẩu đăng nhập - đặt qua biến môi trường hoặc mặc định
+APP_PASSWORD = os.environ.get('APP_PASSWORD', 'truongyen2026')
+
+
+def login_required(f):
+    """Decorator: bắt buộc đăng nhập trước khi truy cập."""
+    @functools.wraps(f)
+    def decorated(*args, **kwargs):
+        if not session.get('logged_in'):
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated
 
 TEMPLATE_PATH = os.path.join(os.path.dirname(__file__), 'hop_dong_mau.docx')
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), 'output')
@@ -337,7 +351,27 @@ def build_employee_from_excel_row(row_data):
 
 # ==================== ROUTES ====================
 
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    error = ''
+    if request.method == 'POST':
+        password = request.form.get('password', '')
+        if password == APP_PASSWORD:
+            session['logged_in'] = True
+            return redirect(url_for('index'))
+        else:
+            error = 'Sai mật khẩu! Vui lòng thử lại.'
+    return render_template('login.html', error=error)
+
+
+@app.route('/logout')
+def logout():
+    session.pop('logged_in', None)
+    return redirect(url_for('login'))
+
+
 @app.route('/')
+@login_required
 def index():
     employees = load_employees()
     for emp in employees:
@@ -361,6 +395,7 @@ def index():
 
 
 @app.route('/add', methods=['POST'])
+@login_required
 def add_employee():
     employee = build_employee_from_form(request.form)
     employees = load_employees()
@@ -370,6 +405,7 @@ def add_employee():
 
 
 @app.route('/upload_excel', methods=['POST'])
+@login_required
 def upload_excel():
     """Upload file Excel để import nhân viên hàng loạt."""
     file = request.files.get('file_excel')
@@ -431,6 +467,7 @@ def upload_excel():
 
 
 @app.route('/download_template')
+@login_required
 def download_template():
     """Tải file Excel mẫu để chị điền."""
     from openpyxl import Workbook
@@ -485,6 +522,7 @@ def download_template():
 
 
 @app.route('/download/<emp_id>')
+@login_required
 def download_contract(emp_id):
     employees = load_employees()
     emp = next((e for e in employees if e['id'] == emp_id), None)
@@ -501,6 +539,7 @@ def download_contract(emp_id):
 
 
 @app.route('/delete/<emp_id>', methods=['POST'])
+@login_required
 def delete_employee(emp_id):
     employees = load_employees()
     employees = [e for e in employees if e['id'] != emp_id]
@@ -509,6 +548,7 @@ def delete_employee(emp_id):
 
 
 @app.route('/update_docs/<emp_id>', methods=['POST'])
+@login_required
 def update_docs(emp_id):
     employees = load_employees()
     emp = next((e for e in employees if e['id'] == emp_id), None)
@@ -521,6 +561,7 @@ def update_docs(emp_id):
 
 
 @app.route('/add_star/<emp_id>', methods=['POST'])
+@login_required
 def add_star(emp_id):
     employees = load_employees()
     emp = next((e for e in employees if e['id'] == emp_id), None)
@@ -547,6 +588,7 @@ def add_star(emp_id):
 
 
 @app.route('/delete_star/<emp_id>/<int:star_idx>', methods=['POST'])
+@login_required
 def delete_star(emp_id, star_idx):
     employees = load_employees()
     emp = next((e for e in employees if e['id'] == emp_id), None)
@@ -560,6 +602,7 @@ def delete_star(emp_id, star_idx):
 
 
 @app.route('/add_monthly/<emp_id>', methods=['POST'])
+@login_required
 def add_monthly(emp_id):
     """Thêm bảng lương + ghi nhận đặc biệt hàng tháng."""
     employees = load_employees()
@@ -594,6 +637,7 @@ def add_monthly(emp_id):
 
 
 @app.route('/delete_monthly/<emp_id>/<int:idx>', methods=['POST'])
+@login_required
 def delete_monthly(emp_id, idx):
     employees = load_employees()
     emp = next((e for e in employees if e['id'] == emp_id), None)
@@ -607,6 +651,7 @@ def delete_monthly(emp_id, idx):
 
 
 @app.route('/update_salary/<emp_id>', methods=['POST'])
+@login_required
 def update_salary(emp_id):
     """Cập nhật lương cơ bản."""
     employees = load_employees()
