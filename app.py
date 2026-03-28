@@ -9,14 +9,50 @@ import os
 import json
 import uuid
 import functools
+import hashlib
+import time
 from datetime import datetime, date
-from flask import Flask, render_template, request, send_file, redirect, url_for, session
+from flask import Flask, render_template, request, send_file, redirect, url_for, session, abort
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'truongyen-nhansu-2026-secret-key')
+app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # Giới hạn upload 10MB
+app.config['SESSION_COOKIE_HTTPONLY'] = True  # Chống XSS đánh cắp cookie
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # Chống CSRF cơ bản
 
 # Mật khẩu đăng nhập - đặt qua biến môi trường hoặc mặc định
 APP_PASSWORD = os.environ.get('APP_PASSWORD', 'truongyen2026')
+
+# ===== CHỐNG BRUTE-FORCE =====
+# Lưu số lần đăng nhập sai theo IP
+login_attempts = {}  # {ip: {'count': n, 'locked_until': timestamp}}
+MAX_ATTEMPTS = 5  # Tối đa 5 lần sai
+LOCK_TIME = 300   # Khóa 5 phút (300 giây)
+
+
+def check_login_limit(ip):
+    """Kiểm tra IP có bị khóa không."""
+    info = login_attempts.get(ip, {})
+    locked_until = info.get('locked_until', 0)
+    if time.time() < locked_until:
+        remaining = int(locked_until - time.time())
+        return False, remaining
+    return True, 0
+
+
+def record_failed_login(ip):
+    """Ghi nhận đăng nhập sai."""
+    info = login_attempts.get(ip, {'count': 0, 'locked_until': 0})
+    info['count'] = info.get('count', 0) + 1
+    if info['count'] >= MAX_ATTEMPTS:
+        info['locked_until'] = time.time() + LOCK_TIME
+        info['count'] = 0
+    login_attempts[ip] = info
+
+
+def clear_login_attempts(ip):
+    """Xóa lịch sử đăng nhập sai khi đăng nhập thành công."""
+    login_attempts.pop(ip, None)
 
 
 def login_required(f):
@@ -27,6 +63,16 @@ def login_required(f):
             return redirect(url_for('login'))
         return f(*args, **kwargs)
     return decorated
+
+@app.after_request
+def add_security_headers(response):
+    """Thêm các header bảo mật cho mọi response."""
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'  # Chống clickjacking
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    return response
+
 
 TEMPLATE_PATH = os.path.join(os.path.dirname(__file__), 'hop_dong_mau.docx')
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), 'output')
@@ -354,13 +400,34 @@ def build_employee_from_excel_row(row_data):
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     error = ''
+    ip = request.remote_addr or '0.0.0.0'
+
     if request.method == 'POST':
+        # Kiểm tra IP có bị khóa không
+        allowed, remaining = check_login_limit(ip)
+        if not allowed:
+            minutes = remaining // 60
+            seconds = remaining % 60
+            error = f'Đã nhập sai quá nhiều lần! Vui lòng thử lại sau {minutes} phút {seconds} giây.'
+            return render_template('login.html', error=error)
+
         password = request.form.get('password', '')
         if password == APP_PASSWORD:
             session['logged_in'] = True
+            session.permanent = True  # Session tồn tại theo cấu hình
+            clear_login_attempts(ip)
             return redirect(url_for('index'))
         else:
-            error = 'Sai mật khẩu! Vui lòng thử lại.'
+            record_failed_login(ip)
+            # Kiểm tra lại xem đã bị khóa chưa
+            allowed2, remaining2 = check_login_limit(ip)
+            if not allowed2:
+                error = f'Đã nhập sai quá {MAX_ATTEMPTS} lần! Tài khoản bị khóa {LOCK_TIME // 60} phút.'
+            else:
+                info = login_attempts.get(ip, {})
+                left = MAX_ATTEMPTS - info.get('count', 0)
+                error = f'Sai mật khẩu! Còn {left} lần thử.'
+
     return render_template('login.html', error=error)
 
 
@@ -413,7 +480,15 @@ def upload_excel():
         return redirect(url_for('index'))
 
     filename = file.filename.lower()
-    filepath = os.path.join(UPLOAD_DIR, file.filename)
+    # Chỉ cho phép file Excel và CSV
+    ALLOWED_EXTENSIONS = {'.xlsx', '.xls', '.csv'}
+    file_ext = os.path.splitext(filename)[1]
+    if file_ext not in ALLOWED_EXTENSIONS:
+        return 'Chỉ chấp nhận file Excel (.xlsx, .xls) hoặc CSV (.csv)', 400
+
+    # Đặt tên file an toàn (tránh path traversal)
+    safe_name = f"upload_{uuid.uuid4().hex[:8]}{file_ext}"
+    filepath = os.path.join(UPLOAD_DIR, safe_name)
     file.save(filepath)
 
     employees = load_employees()
